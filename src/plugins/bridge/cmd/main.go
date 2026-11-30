@@ -5,7 +5,7 @@ import (
 
 	"github.com/suvarshachennareddy/minicni/common/types"
 	"github.com/suvarshachennareddy/minicni/plugins/bridge/internal"
-	"github.com/suvarshachennareddy/minicni/plugins/skel"
+	"github.com/suvarshachennareddy/minicni/plugins/internal/skel"
 )
 
 func main() {

@@ -3,6 +3,8 @@ package internal
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
+	"net"
 	"syscall"
 
 	"github.com/suvarshachennareddy/minicni/common/netns"
@@ -57,4 +59,69 @@ func generateVethPairNames(containerID, ifname string) (string, string) {
 	veth := "veth" + hex.EncodeToString(sum[:])[:8]
 
 	return veth, veth + "p"
+}
+
+func checkBridge(bridge netlink.Link) error {
+	if bridge.Type() != "bridge" {
+		return fmt.Errorf("%s is not a bridge", bridge.Attrs().Name)
+	}
+
+	// we do not check mac address because it could change
+
+	return nil
+}
+
+func checkHostVeth(bridge netlink.Link, vethContainer netlink.Link, interfaceName, macAddress string) error {
+	vethHost, err := netlink.LinkByName(interfaceName)
+	if err != nil {
+		return err
+	}
+
+	if vethHost.Type() != "veth" {
+		return fmt.Errorf("%s is not a veth", interfaceName)
+	}
+
+	if vethHost.Attrs().HardwareAddr.String() != macAddress {
+		return fmt.Errorf("recorded mac address %s for %s is incorrect", macAddress, interfaceName)
+	}
+
+	if vethHost.Attrs().MasterIndex != bridge.Attrs().Index {
+		return fmt.Errorf("host end of veth is not attached to bridge")
+	}
+
+	peerIndex, err := netlink.VethPeerIndex(vethHost.(*netlink.Veth))
+	if err != nil {
+		return fmt.Errorf("could not get peer index of %s: %v", interfaceName, err)
+	}
+
+	if peerIndex != vethContainer.Attrs().Index {
+		return fmt.Errorf("peer of %s has index %d, expected container interface %s with index %d",
+			interfaceName, peerIndex, vethContainer.Attrs().Name, vethContainer.Attrs().Index)
+	}
+
+	return nil
+}
+
+func checkContainerVeth(vethContainer netlink.Link, ipAddresses []netlink.Addr, givenIpAddress net.IP, macAddress string) error {
+	if vethContainer.Type() != "veth" {
+		return fmt.Errorf("%s is not a veth", vethContainer.Attrs().Name)
+	}
+
+	if vethContainer.Attrs().HardwareAddr.String() != macAddress {
+		return fmt.Errorf("recorded mac address %s for %s is incorrect", macAddress, vethContainer.Attrs().Name)
+	}
+
+	found := false
+	for i := range ipAddresses {
+		if ipAddresses[i].IP.Equal(givenIpAddress) {
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		return fmt.Errorf("ip address %s is not associated with interface %s", givenIpAddress.String(), vethContainer.Attrs().Name)
+	}
+
+	return nil
 }

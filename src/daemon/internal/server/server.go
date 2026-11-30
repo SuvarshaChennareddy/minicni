@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"net"
 	"time"
@@ -63,7 +62,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 
 	_, err = cio.ReadObj(conn, cniArgs)
 	if err != nil {
-		log.Printf("Failed to read from socket: %v", err)
+		log.Printf("failed to read from socket: %v", err)
 
 		return
 	}
@@ -75,17 +74,17 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		statusResponse.Success = false
 		statusResponse.Error = handleErr.Error()
 
-		log.Printf("Handle failed with args %+v: %v", cniArgs, handleErr)
+		log.Printf("handle failed with args %+v: %v", cniArgs, handleErr)
 	} else {
 		statusResponse.Success = true
 	}
 
 	_, err = cio.WriteObj(conn, statusResponse)
 	if err != nil {
-		log.Printf("Failed to write to socket: %v", err)
+		log.Printf("failed to write to socket: %v", err)
 
 		return
 	}
 
-	fmt.Printf("Recieved: %+v\n", cniArgs)
+	log.Printf("Recieved: %+v\n", cniArgs)
 }

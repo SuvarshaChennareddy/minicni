@@ -22,7 +22,7 @@ func handleClientConn(conn net.Conn, cniArgs *proto.CNIArgs) {
 
 	_, err = cio.WriteObj(conn, cniArgs)
 	if err != nil {
-		log.Printf("Failed to write to socket: %v", err)
+		log.Printf("failed to write to socket: %v", err)
 
 		return
 	}
@@ -30,12 +30,12 @@ func handleClientConn(conn net.Conn, cniArgs *proto.CNIArgs) {
 	status := proto.StatusResponse{}
 	_, err = cio.ReadObj(conn, &status)
 	if err != nil {
-		log.Printf("Failed to read from socket: %v", err)
+		log.Printf("failed to read from socket: %v", err)
 
 		return
 	}
 
-	log.Printf("Status Recieved: %+v", status)
+	log.Printf("status Recieved: %+v", status)
 }
 
 func extractParams(args []string) (*proto.CNIArgs, error) {
