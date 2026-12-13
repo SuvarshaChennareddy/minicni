@@ -1,13 +1,11 @@
-//go:build linux
-
 package main
 
 import (
 	"log"
 
 	"github.com/suvarshachennareddy/minicni/common/types"
-	"github.com/suvarshachennareddy/minicni/plugins/ipam/hostlocal/internal"
-	"github.com/suvarshachennareddy/minicni/plugins/skel"
+	"github.com/suvarshachennareddy/minicni/plugins/internal/skel"
+	"github.com/suvarshachennareddy/minicni/plugins/tuning/internal"
 )
 
 func main() {
@@ -24,7 +22,7 @@ func main() {
 	case types.CNICheck:
 		err = internal.HandleCheck(cniArgs)
 	default:
-		log.Fatalf("unsupported CNI command: %v", cniArgs.CniCmd)
+		log.Fatalf("unsupported cni command: %v", cniArgs.CniCmd)
 	}
 
 	if err != nil {

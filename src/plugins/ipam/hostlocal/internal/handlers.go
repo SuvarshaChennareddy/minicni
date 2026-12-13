@@ -14,7 +14,7 @@ import (
 	"github.com/suvarshachennareddy/minicni/common/types"
 	"github.com/suvarshachennareddy/minicni/plugins/ipam"
 	"github.com/suvarshachennareddy/minicni/plugins/ipam/hostlocal/pkgs/ip"
-	"github.com/suvarshachennareddy/minicni/plugins/skel"
+	"github.com/suvarshachennareddy/minicni/plugins/internal/skel"
 )
 
 func HandleAdd(cniArgs *skel.CmdArgs) error {
